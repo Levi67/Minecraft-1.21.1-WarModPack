@@ -20,10 +20,13 @@ Decided 2026-11-28. NeoForge 1.21.1.
 - **Declare:** costs Numismatics coins (a fixed amount, paid from the nation's bank). No warmup; it takes effect instantly.
 - **During war:** the warring nations (plus auto-joined allies) can damage each other's claims around the clock, whether players are online or not.
 - **Occupation:** tiered war flags. If a flag survives in enemy land, the area becomes occupied.
-  - Basic flag: 1×1 chunk (simple crafting)
-  - Industrial flag: 3×3 chunks (needs Create/IE materials)
-  - Military HQ flag: 5×5 chunks (late-era materials)
-  - Survival time before occupying: TBD (balance during testing)
+  - Basic flag: 1×1 chunk, 10 min (wool + iron)
+  - Industrial flag: 3×3 chunks, 20 min (basic flag + Create precision mechanism, brass, IE steel)
+  - Military HQ flag: 5×5 chunks, 30 min (industrial flag + IE electronics, steel plates)
+  - Only the flag-planting nation's enemy's chunks in range count. Max 3 active flags per nation.
+  - Countdown pauses while the flag's chunk is unloaded. Breaking or blowing up the flag cancels it.
+  - A flag planted in your own land **liberates** your occupied chunks in range.
+  - Values in `kubejs/startup_scripts/war_00_config.js`.
 - **End:** only by surrender or a mutually agreed peace treaty.
 - **Spoils:** occupied chunks transfer automatically, the treaty can add or hand back chunks (e.g. `/war cede`), and reparations are paid in coins.
 

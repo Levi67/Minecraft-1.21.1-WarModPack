@@ -8,6 +8,12 @@ const FTBTeamsAPI = Java.loadClass('dev.ftb.mods.ftbteams.api.FTBTeamsAPI')
 const OpenPACServerAPI = Java.loadClass('xaero.pac.common.server.api.OpenPACServerAPI')
 const Numismatics = Java.loadClass('dev.ithundxr.createnumismatics.Numismatics')
 const JUUID = Java.loadClass('java.util.UUID')
+// J-prefixed so they can't clash with KubeJS' own global bindings (e.g. BlockPos).
+const JResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
+const JResourceKey = Java.loadClass('net.minecraft.resources.ResourceKey')
+const JRegistries = Java.loadClass('net.minecraft.core.registries.Registries')
+const JBuiltInRegistries = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+const JBlockPos = Java.loadClass('net.minecraft.core.BlockPos')
 
 const War = {}
 global.War = War
@@ -27,6 +33,10 @@ War.getState = server => {
     War.state = raw.length > 0 ? JSON.parse(raw) : {}
     if (!War.state.wars) War.state.wars = {}
     if (!War.state.peace) War.state.peace = {}
+    // flags: { "<dim>|x|y|z": { item, mode: 'occupy'|'liberate', owner, target, dim, x, y, z, ticksLeft } }
+    if (!War.state.flags) War.state.flags = {}
+    // occupations: { "<dim>|cx|cz": { by: occupierId, from: ownerId, dim, cx, cz } }
+    if (!War.state.occupations) War.state.occupations = {}
   }
   return War.state
 }
@@ -107,14 +117,58 @@ War.startWar = (server, attacker, defender) => {
   War.save(server)
 }
 
-War.endWar = (server, a, b) => {
+// Ends the war between a and b. With settle = true (peace/surrender), occupied chunks change
+// owner; otherwise (admin end) occupations are discarded. Returns the number of chunks transferred.
+War.endWar = (server, a, b, settle) => {
   const s = War.getState(server)
   const ia = War.id(a)
   const ib = War.id(b)
+  const pair = (x, y) => (x === ia && y === ib) || (x === ib && y === ia)
+  let transferred = 0
+
+  Object.keys(s.occupations).forEach(k => {
+    const o = s.occupations[k]
+    if (!pair(o.by, o.from)) return
+    if (settle) {
+      const occupier = War.teamById(o.by)
+      if (occupier != null && War.transferChunk(server, o.dim, o.cx, o.cz, o.from, occupier)) transferred++
+    }
+    delete s.occupations[k]
+  })
+
+  Object.keys(s.flags).forEach(k => {
+    const f = s.flags[k]
+    if (!pair(f.owner, f.target)) return
+    War.removeFlagBlock(server, f)
+    delete s.flags[k]
+  })
+
   delete s.wars[War.key(ia, ib)]
   delete s.peace[ia + '>' + ib]
   delete s.peace[ib + '>' + ia]
   War.save(server)
+  return transferred
+}
+
+War.countOccupied = (server, byId, fromId) => {
+  const occ = War.getState(server).occupations
+  let n = 0
+  Object.keys(occ).forEach(k => { if (occ[k].by === byId && occ[k].from === fromId) n++ })
+  return n
+}
+
+War.levelOf = (server, dim) => server.getLevel(JResourceKey.create(JRegistries.DIMENSION, JResourceLocation.parse(dim)))
+War.blockPos = (x, y, z) => new JBlockPos(x, y, z)
+War.blockIdAt = (level, pos) => String(JBuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()))
+
+War.removeFlagBlock = (server, flag) => {
+  const level = War.levelOf(server, flag.dim)
+  if (level == null) return
+  const pos = new JBlockPos(flag.x, flag.y, flag.z)
+  if (!level.isLoaded(pos)) return
+  if (War.blockIdAt(level, pos) === flag.item) {
+    level.removeBlock(pos, false)
+  }
 }
 
 War.warsOf = (server, team) => {
@@ -135,12 +189,31 @@ global.warCanAccessClaim = (server, claimOwnerId, accessorId) => {
 
 // ---------- claims (OPAC) ----------
 
-// Returns { claimed: boolean, team: Team|null } for the chunk the entity stands in.
-War.claimAt = entity => {
-  const claims = OpenPACServerAPI.get(entity.getServer()).getServerClaimsManager()
-  const claim = claims.get(entity.level().dimension().location(), entity.blockPosition())
+War.claims = server => OpenPACServerAPI.get(server).getServerClaimsManager()
+
+// Returns { claimed: boolean, team: Team|null } for a chunk.
+War.claimAtChunk = (server, dim, cx, cz) => {
+  const claim = War.claims(server).get(JResourceLocation.parse(dim), cx, cz)
   if (claim == null) return { claimed: false, team: null }
   return { claimed: true, team: War.teamOf(claim.getPlayerId()) }
+}
+
+// Returns { claimed, team } for the chunk the entity stands in.
+War.claimAt = entity => {
+  const pos = entity.blockPosition()
+  return War.claimAtChunk(entity.getServer(), String(entity.level().dimension().location()), pos.getX() >> 4, pos.getZ() >> 4)
+}
+
+// Moves a chunk from nation `fromId` to nation `toTeam` (claims are owned by the nation leader,
+// because OPAC uses party-owned claims). Only transfers if `fromId` still owns it.
+War.transferChunk = (server, dim, cx, cz, fromId, toTeam) => {
+  const current = War.claimAtChunk(server, dim, cx, cz)
+  if (current.team == null || War.id(current.team) !== fromId) return false
+  const rl = JResourceLocation.parse(dim)
+  const claims = War.claims(server)
+  claims.unclaim(rl, cx, cz)
+  claims.claim(rl, toTeam.getOwner(), -1, cx, cz, false) // -1 = owner's main claim config
+  return true
 }
 
 // ---------- money (Numismatics) ----------

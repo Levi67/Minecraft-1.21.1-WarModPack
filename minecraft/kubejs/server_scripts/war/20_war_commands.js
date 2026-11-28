@@ -5,7 +5,7 @@
 //   /war surrender <nation>  end the war immediately as the loser
 //   /war status              list all running wars
 //   /war admin end <a> <b>   (op) force-end a war
-// TODO (next batch): occupation transfer + reparations on peace/surrender, war flags.
+// Peace/surrender transfer occupied chunks (see 40_war_flags.js). TODO: treaty terms + reparations.
 
 ServerEvents.commandRegistry(event => {
   const Commands = event.commands
@@ -65,8 +65,8 @@ ServerEvents.commandRegistry(event => {
     const mineId = W.id(r.mine)
     const targetId = W.id(r.target)
     if (s.peace[targetId + '>' + mineId]) {
-      W.endWar(r.server, r.mine, r.target)
-      r.server.tell(Text.green('☮ ' + W.name(r.mine) + ' and ' + W.name(r.target) + ' have signed a peace treaty.'))
+      const moved = W.endWar(r.server, r.mine, r.target, true)
+      r.server.tell(Text.green('☮ ' + W.name(r.mine) + ' and ' + W.name(r.target) + ' have signed a peace treaty.' + (moved > 0 ? ' ' + moved + ' occupied chunks changed hands.' : '')))
       return 1
     }
     s.peace[mineId + '>' + targetId] = true
@@ -80,8 +80,8 @@ ServerEvents.commandRegistry(event => {
     const r = resolve(ctx, true)
     if (r == null) return 0
     if (!W.atWar(r.server, r.mine, r.target)) { r.player.tell(Text.red('You are not at war with ' + W.name(r.target) + '.')); return 0 }
-    W.endWar(r.server, r.mine, r.target)
-    r.server.tell(Text.gold('🏳 ' + W.name(r.mine) + ' has surrendered to ' + W.name(r.target) + '.'))
+    const moved = W.endWar(r.server, r.mine, r.target, true)
+    r.server.tell(Text.gold('🏳 ' + W.name(r.mine) + ' has surrendered to ' + W.name(r.target) + '.' + (moved > 0 ? ' ' + moved + ' occupied chunks changed hands.' : '')))
     return 1
   }
 
@@ -96,7 +96,9 @@ ServerEvents.commandRegistry(event => {
       const a = W.teamById(w.attacker)
       const d = W.teamById(w.defender)
       const days = Math.floor((Date.now() - w.since) / 86400000)
-      ctx.source.sendSystemMessage(Text.red(' ⚔ ' + (a ? W.name(a) : '?') + ' vs ' + (d ? W.name(d) : '?') + ' (' + days + ' days)'))
+      const occA = W.countOccupied(server, w.attacker, w.defender)
+      const occD = W.countOccupied(server, w.defender, w.attacker)
+      ctx.source.sendSystemMessage(Text.red(' ⚔ ' + (a ? W.name(a) : '?') + ' vs ' + (d ? W.name(d) : '?') + ' (' + days + ' days, occupied chunks ' + occA + ' : ' + occD + ')'))
     })
     return 1
   }
@@ -106,7 +108,7 @@ ServerEvents.commandRegistry(event => {
     const a = W.teamByName(String(Arguments.WORD.getResult(ctx, 'a')))
     const b = W.teamByName(String(Arguments.WORD.getResult(ctx, 'b')))
     if (a == null || b == null || !W.atWar(server, a, b)) { ctx.source.sendSystemMessage(Text.red('No such war.')); return 0 }
-    W.endWar(server, a, b)
+    W.endWar(server, a, b, false) // admin end: occupations are discarded, nothing changes hands
     server.tell(Text.gray('An admin has ended the war between ' + W.name(a) + ' and ' + W.name(b) + '.'))
     return 1
   }

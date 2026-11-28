@@ -11,5 +11,17 @@ global.WarConfig = {
   allyFire: false,
 
   // Death rule: keep inventory when dying inside your own nation's claims.
-  keepInventoryInOwnClaims: true
+  keepInventoryInOwnClaims: true,
+
+  // War flags. Place one in enemy land during a war; if it survives `minutes`, every chunk
+  // of that enemy within `radius` chunks is occupied (radius 0 = 1x1, 1 = 3x3, 2 = 5x5).
+  // Occupied chunks change owner when the war ends by peace or surrender.
+  // Placed in your OWN land, a flag liberates occupied chunks instead.
+  // The countdown pauses while the flag's chunk isn't loaded.
+  flags: {
+    'kubejs:war_flag_basic': { name: 'Basic War Flag', radius: 0, minutes: 10 },
+    'kubejs:war_flag_industrial': { name: 'Industrial War Flag', radius: 1, minutes: 20 },
+    'kubejs:war_flag_hq': { name: 'Military HQ Flag', radius: 2, minutes: 30 }
+  },
+  maxActiveFlagsPerNation: 3
 }
