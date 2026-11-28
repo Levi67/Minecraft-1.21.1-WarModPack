@@ -1,5 +1,5 @@
 // priority: 1000
-// War system: balance values. Everything money-related is in spurs (Numismatics base unit).
+// War system: balance values. Startup script: changes need a game restart. Everything money-related is in spurs (Numismatics base unit).
 // 1 bevel = 8, 1 sprocket = 16, 1 cog = 64, 1 crown = 512, 1 sun = 4096 spurs.
 
 global.WarConfig = {

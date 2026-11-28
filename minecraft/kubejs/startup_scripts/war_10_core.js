@@ -1,5 +1,6 @@
 // priority: 900
 // War system: core state + helpers shared by the other war scripts (exposed as global.War).
+// Startup script: changes here need a game restart, /reload is not enough.
 // Nations = FTB Teams (OPAC uses FTB Teams as its party system, see DESIGN.md).
 // War state is stored in the server's KubeJS persistent data as JSON under "war_state".
 
@@ -14,10 +15,14 @@ global.War = War
 // ---------- persistent state ----------
 // state = { wars: { "<idA>|<idB>": { attacker, defender, since } }, peace: { "<fromId>><toId>": true } }
 
+// This lives in a startup script (server scripts can't write to `global`), so it survives
+// switching worlds in singleplayer: the cache is tied to the current server instance.
 War.state = null
+War.stateServer = null
 
 War.getState = server => {
-  if (War.state == null) {
+  if (War.state == null || War.stateServer !== server) {
+    War.stateServer = server
     const raw = String(server.persistentData.getString('war_state'))
     War.state = raw.length > 0 ? JSON.parse(raw) : {}
     if (!War.state.wars) War.state.wars = {}
@@ -29,11 +34,6 @@ War.getState = server => {
 War.save = server => {
   server.persistentData.putString('war_state', JSON.stringify(War.getState(server)))
 }
-
-ServerEvents.loaded(event => {
-  War.state = null
-  War.getState(event.server)
-})
 
 // ---------- nations (FTB Teams) ----------
 

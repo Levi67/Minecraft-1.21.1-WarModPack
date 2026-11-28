@@ -1,8 +1,8 @@
 // War system: OPAC bridge
 // Registers a chunk access overrider with Open Parties and Claims, so nations
 // at war can break, place and interact inside each other's claims.
-// The actual "are these two at war?" check lives in server_scripts/war/10_war_core.js
-// and is exposed as global.warCanAccessClaim (it may be undefined until server scripts load).
+// The actual "are these two at war?" check lives in startup_scripts/war_10_core.js
+// and is exposed as global.warCanAccessClaim.
 
 const OPACAddonRegisterEvent = Java.loadClass('xaero.pac.common.event.api.v2.OPACServerAddonRegisterEvent')
 const ChunkAccessOverride = Java.loadClass('xaero.pac.common.server.claims.protection.override.api.ChunkAccessOverride')
