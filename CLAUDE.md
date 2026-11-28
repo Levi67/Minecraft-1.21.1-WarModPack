@@ -3,6 +3,8 @@
 - **Mod Loader:** NeoForge
 - **Folder Structure:** `mods/` contains installed mod JARs, `config/` holds mod configs and quest files, `logs/latest.log` has runtime errors.
 
+- **Design:** All gameplay decisions are in `DESIGN.md`. Follow them and keep that file updated.
+
 # Rules for Claude Code
 1. Before writing item IDs in quests or recipes, verify the exact mod namespace from `mods/` or existing config files—never guess item IDs.
 2. When editing FTB Quests (`.snbt`) or KubeJS (`.js`), strictly preserve existing indentation, brackets, and hex ID formats.
