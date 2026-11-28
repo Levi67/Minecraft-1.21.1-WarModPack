@@ -1,0 +1,15 @@
+# Ignore heavy/runtime files
+saves/
+logs/
+crash-reports/
+mods/*.jar
+resourcepacks/
+shaderpacks/
+screenshots/
+*.dat
+*.dat_old
+
+# Keep configs, scripts, and mod list
+!config/
+!defaultconfigs/
+!kubejs/
