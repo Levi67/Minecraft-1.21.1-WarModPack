@@ -13,3 +13,6 @@ screenshots/
 !config/
 !defaultconfigs/
 !kubejs/
+
+# Secrets
+minecraft/kubejs/config/web_server.json
