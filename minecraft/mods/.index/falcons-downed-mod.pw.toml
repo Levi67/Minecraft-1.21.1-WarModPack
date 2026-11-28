@@ -1,0 +1,18 @@
+filename = 'downed-1.2.14.jar'
+name = "Falcon's Downed Mod"
+side = 'both'
+x-prismlauncher-dependencies = []
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1', '1.21.2', '1.21.3', '1.21.4', '1.21.5', '1.21.6', '1.21.7', '1.21.8', '1.21.9', '1.21.10', '1.21.11' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = '1.1'
+
+[download]
+hash = 'fb857bdb8393393de3f23b1cc022d62f5b66f1882c1bce6d2cbeb13bd1eb3541c9c5fa5552da12dfc643acd31c1f21347087dccbb100353f806fc8846abe1911'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/8Bh6SdDp/versions/TAPLUgLc/downed-1.2.14.jar'
+
+[update.modrinth]
+mod-id = '8Bh6SdDp'
+version = 'TAPLUgLc'
