@@ -11,3 +11,4 @@
 3. Keep quests progression-focused (milestones and mechanics) rather than tedious checklists.
 4. When debugging crashes, inspect `logs/latest.log` or the newest file in `crash-reports/` first.
 5. Never download or install mods yourself. When a mod should be added, give the user a list (mod name, Modrinth/CurseForge link, and why it's needed). The user downloads and installs the mods themselves.
+6. Always commit when done with a change, commiting in between changes is welcome too
