@@ -1,0 +1,7 @@
+/war declare
+/kill
+/war declare Levis
+/war declare
+/war admin
+/war admin end
+/war status

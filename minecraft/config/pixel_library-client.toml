@@ -1,0 +1,11 @@
+[ui]
+	#Stop decorative movement and show transitions immediately.
+	reduced_motion = false
+	#Reduce decorative effects; gameplay state remains live.
+	low_spec = false
+	high_contrast = false
+	sage_line = true
+	#Allowed Values: SMOOTH, ENGRAVED, CINZEL, GARAMOND, BASKERVILLE, PIXEL
+	font = "SMOOTH"
+	#Allowed Values: TEMPEST, PLACEHOLDER
+	skin = "TEMPEST"

@@ -1,0 +1,18 @@
+filename = 'pixel_library-neoforge-1.21.1-0.1.0-alpha.5.jar'
+name = 'Pixel Library'
+side = 'server'
+x-prismlauncher-dependencies = []
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = 'pixel_library-neoforge-1.21.1-0.1.0-alpha.5.jar'
+
+[download]
+hash = '35d7afe26fd3cf05d7ccb6b612ca8d16e888fedd'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+url = ''
+
+[update.curseforge]
+file-id = 9481847
+project-id = 1784246

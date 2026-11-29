@@ -1,0 +1,12 @@
+[general]
+	#Replace Controls > Key Binds and enable secondary inputs.
+	enabled = true
+
+[ui]
+	#Allowed Values: SMOOTH, ENGRAVED, CINZEL, GARAMOND, BASKERVILLE, PIXEL
+	font = "SMOOTH"
+	#Allowed Values: TEMPEST, PLACEHOLDER
+	skin = "TEMPEST"
+	reduced_motion = false
+	high_contrast = false
+	sage_line = true

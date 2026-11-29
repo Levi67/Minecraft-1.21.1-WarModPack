@@ -1,0 +1,18 @@
+filename = 'better_keybinds-neoforge-1.21.1-1.2.0.jar'
+name = 'Better Keybinds'
+side = ''
+x-prismlauncher-dependencies = []
+x-prismlauncher-loaders = [ 'neoforge' ]
+x-prismlauncher-mc-versions = [ '1.21.1' ]
+x-prismlauncher-release-type = 'release'
+x-prismlauncher-version-number = 'better_keybinds-neoforge-1.21.1-1.2.0.jar'
+
+[download]
+hash = '68525c0a66d30152438dc5dc52b10c6185714916'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+url = ''
+
+[update.curseforge]
+file-id = 9509467
+project-id = 1767115
